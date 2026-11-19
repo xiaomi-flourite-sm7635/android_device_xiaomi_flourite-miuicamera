@@ -3,5 +3,6 @@ https://github.com/xiaomi-mt6899-dev/android_device_xiaomi_rodin-miuicamera/blob
 Patch commit header: 389d36dbf40b825ba0b08b7be2c975b99209155f
 Original paths: res/mipmap-{xhdpi,xxhdpi,xxxhdpi}/etk_fg.png
 The white adaptive-icon background follows the same patch. The overlay targets
-the actual Camera 6.7 launcher resource, etk_ic_launcher, without rebuilding
+the actual Camera 6.7 launcher resource, etk_ic_launcher, and the pinned
+6.8.002230.0 launcher resource mipmap/fja (0x7f110000), without rebuilding
 the obfuscated APK resources or importing any Rodin device logic.

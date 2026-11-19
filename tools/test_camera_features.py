@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Narrow scope guards for the 6.7 UI feature and icon changes."""
+"""Narrow scope guards for the 6.7 UI features and 6.7/6.8 custom icon."""
 from pathlib import Path
 import unittest
 import xml.etree.ElementTree as ET
@@ -33,7 +33,7 @@ class CameraFeaturesTest(unittest.TestCase):
         overlay = ROOT / 'overlay/MiuiCameraOverlayFlourite'
         xml = ET.parse(overlay / 'AndroidManifest.xml').getroot()
         self.assertEqual(xml.find('overlay').get('{http://schemas.android.com/apk/res/android}targetPackage'), 'com.android.camera')
-        for name in ('etk_ic_launcher', 'etk_ic_launcher_round'):
+        for name in ('etk_ic_launcher', 'etk_ic_launcher_round', 'fja'):
             icon = ET.parse(overlay / f'res/mipmap-anydpi-v26/{name}.xml').getroot()
             self.assertEqual(icon.tag, 'adaptive-icon')
             self.assertIn('flourite_camera_foreground', icon.find('foreground').get('{http://schemas.android.com/apk/res/android}drawable'))
