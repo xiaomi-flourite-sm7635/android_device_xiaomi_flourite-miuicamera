@@ -1,23 +1,38 @@
 # Xiaomi Camera for flourite
 
-LineageOS 24 integration for Camera **6.7.000070.0**, with native libraries
-from flourite **OS3.0.306.0.WPRMIXM**.
+LineageOS24 integration for MiCamera **6.8.002230.0**, with the local Leica
+port and native components from **OS3.0.308.0.WPRMIXM**.
 
-Place this repository at `device/xiaomi/flourite-miuicamera` and its matching
-vendor repository at `vendor/xiaomi/flourite-miuicamera`. The main flourite tree
-includes this companion when present; MiuiCamera then replaces Aperture.
+Place this repository at `device/xiaomi/flourite-miuicamera` and the matching
+vendor repository at `vendor/xiaomi/flourite-miuicamera`. The main device tree
+includes this companion when present. MiuiCamera replaces Aperture.
 
-## Extraction
+The default payload includes the Flourite r14 fixes, Essential local LUTs,
+Fastshot and the custom lens icon. Cloud AI Capture Assist remains disabled.
+See [LEICA.md](LEICA.md) for pinned APK inputs, reproduction and limitations.
 
-Set `FLOURITE_MIUI_CAMERA_APK` to the pinned, unmodified 6.7 base APK and run
-`extract-files.py` against the flourite stock dump. The extractor applies
-`patches-6.7`, adds the processing service, and preserves the app resources.
+## ROM build
 
-Base APK: [Rodin camera vendor](https://github.com/Digimend-X-Rodin/android_proprietary_vendor_xiaomi_rodin-miuicamera),
-commit `d92111308ba4bf74ad6cf332372add6399b8800b`.
-Join that revision's APK parts `.part00` through `.part08` in order.
-Expected SHA-256: `259c761925d1be2ce6d5cbbc3986042dbaaf3c5476c88cbc358aab85f70c20e1`.
-Do not substitute Rodin native libraries.
+Build the product normally. Unset/true
+`FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA` selects the6.8 payload; explicit
+false selects the retained6.7 rollback payload. The retired
+`FLOURITE_MIUI_CAMERA_EXPERIMENTAL_AI=true` setting is rejected.
 
-The older `patches` directory is for the 6.4 app, not the current extraction.
-Launcher artwork attribution is in `overlay/MiuiCameraOverlayFlourite/NOTICE`.
+The APK is platform-signed during the ROM build. Its custom icon is supplied
+by `MiuiCameraOverlayFlourite`; attribution is in the overlay's `NOTICE`.
+
+## Native extraction and6.7 rollback
+
+Run `extract-files.py` against the Global308 stock dump to refresh the
+companion native files. Set `FLOURITE_MIUI_CAMERA_APK` to the original pinned
+6.7 APK: the extractor applies `patches-6.7`, adds the processing service and
+retains this result as the fallback payload. The6.8 payload is prepared with
+the separate builder described in [LEICA.md](LEICA.md).
+
+The6.7 reference comes from the Rodin camera vendor at commit
+`d92111308ba4bf74ad6cf332372add6399b8800b`; use its APK only, never Rodin native
+libraries. The older `patches` directory targets6.4, not current extraction.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools -p 'test_*.py'
+```

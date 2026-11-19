@@ -3,6 +3,22 @@
 
 FLOURITE_MIUI_CAMERA_PATH := device/xiaomi/flourite-miuicamera
 
+FLOURITE_MIUI_CAMERA_EXPERIMENTAL_AI ?= false
+ifneq ($(FLOURITE_MIUI_CAMERA_EXPERIMENTAL_AI),false)
+$(error AI camera experiment retired; unset FLOURITE_MIUI_CAMERA_EXPERIMENTAL_AI and use FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA=true for the AI-free edition)
+endif
+# User-tested 6.8 r14 is now the normal ROM camera. Explicit false retains
+# the old 6.7 payload for a controlled rollback build.
+FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA ?= true
+ifneq ($(FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA),true)
+ifneq ($(FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA),false)
+$(error FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA must be true or false)
+endif
+endif
+$(call soong_config_set,flourite_miuicamera,experimental_leica,$(FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA))
+# The old private AI payload is retained only as a backup, never selected.
+$(call soong_config_set,flourite_miuicamera,experimental_ai,false)
+
 $(call inherit-product, vendor/xiaomi/flourite-miuicamera/flourite-miuicamera-vendor.mk)
 
 PRODUCT_SOONG_NAMESPACES += $(FLOURITE_MIUI_CAMERA_PATH)

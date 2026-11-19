@@ -70,7 +70,8 @@ class CameraVersionTest(unittest.TestCase):
 
     def test_aperture_override_is_scoped_to_miuicamera(self):
         blueprint = (ROOT / 'Android.bp').read_text()
-        app = blueprint.split('android_app_import {', 1)[1]
+        self.assertIn('module_type: "android_app_import"', blueprint)
+        app = blueprint.split('flourite_miuicamera_app_import {', 1)[1]
         overrides = app.split('overrides: [', 1)[1].split(']', 1)[0]
         self.assertIn('name: "MiuiCamera"', app)
         for name in ('Aperture', 'ApertureOverlayFlourite'):

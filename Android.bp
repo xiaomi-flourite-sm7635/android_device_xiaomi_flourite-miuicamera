@@ -18,10 +18,28 @@ prebuilt_etc_xml {
     soc_specific: true,
 }
 
-android_app_import {
+// The product defaults to the user-tested 6.8 payload; false retains 6.7.
+// The Leica payload is private and
+// supplied separately in the MiCamera vendor, never the main device vendor.
+soong_config_module_type {
+    name: "flourite_miuicamera_app_import",
+    module_type: "android_app_import",
+    config_namespace: "flourite_miuicamera",
+    bool_variables: ["experimental_leica"],
+    properties: ["apk"],
+}
+
+flourite_miuicamera_app_import {
     name: "MiuiCamera",
     owner: "xiaomi",
-    apk: ":MiuiCamera-flourite-apk",
+    soong_config_variables: {
+        experimental_leica: {
+            apk: "//vendor/xiaomi/flourite-miuicamera:MiuiCamera-flourite-leica-apk",
+            conditions_default: {
+                apk: ":MiuiCamera-flourite-apk",
+            },
+        },
+    },
     certificate: "platform",
     privileged: true,
     overrides: [
