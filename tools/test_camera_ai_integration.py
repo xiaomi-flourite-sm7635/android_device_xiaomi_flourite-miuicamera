@@ -17,6 +17,7 @@ class CameraAiIntegrationTest(unittest.TestCase):
     def test_rom_selection_defaults_leica_and_rejects_ambiguous_values(self):
         makefile = f'''soong_config_set = $(info $(1).$(2)=$(3))
 include {ROOT}/device.mk
+$(info packages=$(PRODUCT_PACKAGES))
 all:;@:
 '''
         for value in (None, 'false', 'true', '', 'true false', '../vendor', 'TRUE'):
@@ -29,6 +30,7 @@ all:;@:
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn('flourite_miuicamera.experimental_leica=' + (value if value is not None else 'true'), result.stdout)
                 self.assertIn('flourite_miuicamera.experimental_ai=false', result.stdout)
+                self.assertEqual('MiuiCameraOverlayFlourite' in result.stdout, value == 'false')
             else:
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn('must be true or false', result.stderr)
@@ -106,9 +108,17 @@ all:;@:
                 staging.stage(apk, report, vendor, 'leica')
             metadata['experimental_ai']['enabled'] = False
             report.write_text(json.dumps(metadata))
+            with self.assertRaisesRegex(ValueError, 'embedded custom icon'):
+                staging.stage(apk, report, vendor, 'leica')
+            metadata['launcher_icon'] = {
+                'mode': 'embedded_original_pngs', 'resource_id': '0x7f110000',
+                'runtime_overlay_required': False,
+                'resource_indices_ids_and_configurations': 'unchanged'}
+            report.write_text(json.dumps(metadata))
             with patch.object(staging, 'PART_SIZE', (apk.stat().st_size + 2) // 3):
                 result = staging.stage(apk, report, vendor, 'leica')
                 self.assertFalse(result['experimental_leica']['cloud_ai_enabled'])
+                self.assertFalse(result['launcher_icon']['runtime_overlay_required'])
                 self.assertFalse((vendor / 'experimental/proprietary').exists())
                 parts = sorted((vendor / 'experimental-leica/proprietary').glob('*.part*'))
                 self.assertEqual([p.name for p in parts],

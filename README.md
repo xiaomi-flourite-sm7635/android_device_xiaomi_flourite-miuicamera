@@ -18,8 +18,10 @@ Build the product normally. Unset/true
 false selects the retained6.7 rollback payload. The retired
 `FLOURITE_MIUI_CAMERA_EXPERIMENTAL_AI=true` setting is rejected.
 
-The APK is platform-signed during the ROM build. Its custom icon is supplied
-by `MiuiCameraOverlayFlourite`; attribution is in the overlay's `NOTICE`.
+The APK is platform-signed during the ROM build. The 6.8 custom lens artwork
+is embedded directly: the donor icon resource does not allow runtime overlays.
+The 6.7 fallback alone retains `MiuiCameraOverlayFlourite`. Artwork attribution
+is in the overlay's `NOTICE`; the source PNGs are reused without pixel edits.
 
 ## Native extraction and6.7 rollback
 

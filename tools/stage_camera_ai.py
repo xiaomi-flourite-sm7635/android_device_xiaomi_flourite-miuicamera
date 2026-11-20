@@ -40,6 +40,12 @@ def stage(apk, report_path, vendor, edition='ai'):
     if edition == 'leica' and (report.get('experimental_ai', {}).get('enabled') is not False
             or report.get('experimental_leica', {}).get('cloud_ai_enabled') is not False):
         raise ValueError('The local Leica edition must explicitly disable cloud AI')
+    icon = report.get('launcher_icon', {})
+    if edition == 'leica' and (icon.get('mode') != 'embedded_original_pngs'
+            or icon.get('resource_id') != '0x7f110000'
+            or icon.get('runtime_overlay_required') is not False
+            or icon.get('resource_indices_ids_and_configurations') != 'unchanged'):
+        raise ValueError('The local Leica edition requires the embedded custom icon')
     with zipfile.ZipFile(apk) as archive:
         if archive.testzip() or 'classes11.dex' not in archive.namelist():
             raise ValueError('Invalid candidate ZIP or missing processing adapter')
@@ -81,6 +87,8 @@ def stage(apk, report_path, vendor, edition='ai'):
                       'donor_sha256': report['donor_sha256'],
                       'phone_tested': False, 'hal_blobs_imported': [],
                       'source_report': str(report_path.resolve())}
+        if edition == 'leica':
+            provenance['launcher_icon'] = icon
         (work / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
         work.rename(destination)
     return provenance

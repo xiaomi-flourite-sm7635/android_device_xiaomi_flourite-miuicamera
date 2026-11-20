@@ -2,7 +2,8 @@ Icon foreground PNGs are taken unchanged from the MiuiCamera patch by Ido:
 https://github.com/xiaomi-mt6899-dev/android_device_xiaomi_rodin-miuicamera/blob/16.2/patches/MiuiCamera.patch
 Patch commit header: 389d36dbf40b825ba0b08b7be2c975b99209155f
 Original paths: res/mipmap-{xhdpi,xxhdpi,xxxhdpi}/etk_fg.png
-The white adaptive-icon background follows the same patch. The overlay targets
-the actual Camera 6.7 launcher resource, etk_ic_launcher, and the pinned
-6.8.002230.0 launcher resource mipmap/fja (0x7f110000), without rebuilding
-the obfuscated APK resources or importing any Rodin device logic.
+The 6.7 fallback overlay targets etk_ic_launcher and its round variant; its
+white adaptive-icon background follows the same patch. Camera 6.8 embeds the
+unchanged PNGs directly at mipmap/fja (0x7f110000), changing only three file
+paths in the existing resource string pool. No resource IDs are changed,
+no resource package is recompiled, and no Rodin device logic is imported.

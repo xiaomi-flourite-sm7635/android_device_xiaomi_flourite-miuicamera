@@ -25,8 +25,13 @@ PRODUCT_SOONG_NAMESPACES += $(FLOURITE_MIUI_CAMERA_PATH)
 
 PRODUCT_PACKAGES += \
     MiuiCamera \
-    MiuiCameraOverlayFlourite \
     manifest_flourite_mivi.xml
+
+# The 6.8 icon is embedded: its donor resource is not overlayable. Retain the
+# old overlay only for the separate 6.7 fallback, never weaken RRO policy.
+ifeq ($(FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA),false)
+PRODUCT_PACKAGES += MiuiCameraOverlayFlourite
+endif
 
 PRODUCT_COPY_FILES += \
     $(FLOURITE_MIUI_CAMERA_PATH)/configs/hypsys-camera.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hypsys-camera.rc \

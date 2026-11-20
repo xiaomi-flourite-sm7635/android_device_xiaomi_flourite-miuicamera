@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Pinned MiCamera 6.8 launcher resource 0x7f110000 (mipmap/fja). -->
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@android:color/white" />
-    <foreground android:drawable="@mipmap/flourite_camera_foreground" />
-</adaptive-icon>

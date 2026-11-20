@@ -40,10 +40,11 @@ python3 tools/build_camera_68.py --enable-leica-modes \
     --android-root /path/to/lineage --work /path/to/new-empty-work-directory
 ```
 
-The builder checks named JNI/AIDL interfaces and code scope, preserves the
-original resource table/assets/bundled libraries, and adds the bounded AOSP
-processing adapter. It does not install an APK or build/flash a ROM. Assembly
-alone is not an ART verifier or hardware test.
+The builder checks named JNI/AIDL interfaces and code scope and adds the bounded
+AOSP processing adapter. The only resource changes are three launcher bitmap
+paths and their original custom PNG payloads; all resource IDs/configurations,
+other assets and bundled libraries are retained. It does not install an APK
+or build/flash a ROM. Assembly alone is not an ART verifier or hardware test.
 
 Stage the unsigned result and matching report in the companion vendor:
 
@@ -59,8 +60,13 @@ Platform signing is applied by the ROM build.
 
 ## Icon and updates
 
-MiuiCameraOverlayFlourite restores the original custom lens artwork. It
-targets6.8's `mipmap/fja` and6.7's `etk_ic_launcher`/round resource names.
-The icon is a system overlay, not an APK resource rewrite; it takes effect
-with the rebuilt ROM. Keep a previous ROM for rollback and account for any
-newer `/data/app` camera update masking the system APK.
+The 6.8 APK embeds the original lens PNGs at `mipmap/fja`, preserving the
+resource ID `0x7f110000`. Only three equal-length file paths in the global
+resource string pool are replaced; no resource package is recompiled. A
+runtime overlay cannot change this donor resource under Android's normal
+overlayable checks. Do not lower the overlay target SDK or relax the policy.
+
+MiuiCameraOverlayFlourite is selected only with the 6.7 fallback and targets
+its `etk_ic_launcher`/round names. Keep a previous ROM for rollback and account
+for any newer `/data/app` camera update masking the system APK. The icon-only
+refresh keeps all working r14 DEX, manifest, algorithms and libraries intact.

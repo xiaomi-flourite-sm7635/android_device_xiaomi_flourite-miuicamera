@@ -3,8 +3,9 @@
 """Build an isolated 6.8 candidate. Never installs, flashes, or changes vendor.
 
 Both input APKs are pinned. All decoded inputs are made afresh from those APKs.
-Only DEX 1/3/8 are assembled; binary resources and bundled native libs are copied
-byte-for-byte. The ROM consumes the staged payload, with 6.7 retained for rollback.
+Only DEX 1/3/8 are assembled. Apart from the scoped launcher icon paths/payloads,
+resources and native libs are retained. The ROM uses the staged payload, with
+6.7 retained for rollback.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -25,6 +26,7 @@ from camera_68_focus import fix_fastshot_focus
 from camera_68_night import port_stock_night_session_style
 from camera_apk_fixup import append_processing_service, processing_dex_name
 from camera_manifest import SERVICE, chunks, strings
+from camera_icon import embed_icon, PATHS as ICON_PATHS, signature_entry
 
 
 def run(command):
@@ -236,15 +238,20 @@ def build(args):
     append_processing_service(candidate, android, java,
                               ROOT / 'compat/FlouriteProcessingService.java',
                               dex_count=port.DEX_COUNT)
+    icon_candidate = args.work / 'MiuiCamera-6.8-flourite-leica-icon-unsigned.apk'
+    icon_report = embed_icon(candidate, icon_candidate)
+    candidate = icon_candidate
     checked = 0
     with zipfile.ZipFile(args.donor) as original, zipfile.ZipFile(candidate) as result:
         if result.testzip():
             raise ValueError('Corrupt output archive')
-        expected = original.namelist() + ['classes11.dex']
+        expected = [ICON_PATHS.get(name, name) for name in original.namelist()
+                    if not signature_entry(name)] + ['classes11.dex']
         if sorted(expected) != sorted(result.namelist()):
             raise ValueError('Unexpected candidate entries')
         for name in original.namelist():
-            if name not in (*port.CHANGED_DEX, 'AndroidManifest.xml'):
+            if (name not in (*port.CHANGED_DEX, 'AndroidManifest.xml', 'resources.arsc', *ICON_PATHS)
+                    and not signature_entry(name)):
                 if original.read(name) != result.read(name):
                     raise ValueError('Unexpected payload change: ' + name)
                 checked += 1
@@ -262,6 +269,7 @@ def build(args):
         'capture_profile_regressions_checked': capture_regressions,
         'aidl_bg_wire_abi_checked': aidl_abi,
         'experimental_ai': ai_report,
+        'launcher_icon': icon_report,
         'experimental_leica': leica_report,
         'street_focus_dof_compatibility': focus_report,
         'night_session_style_compatibility': night_report,
