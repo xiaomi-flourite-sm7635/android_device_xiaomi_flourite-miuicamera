@@ -7,8 +7,10 @@ Place this repository at `device/xiaomi/flourite-miuicamera` and the matching
 vendor repository at `vendor/xiaomi/flourite-miuicamera`. The main device tree
 includes this companion when present. MiuiCamera replaces Aperture.
 
-The default payload includes the Flourite r14 fixes, Essential local LUTs,
-Fastshot and the custom lens icon. Cloud AI Capture Assist remains disabled.
+The default r18 payload retains the Flourite r14 capture fixes, Essential local
+LUTs and Fastshot, and includes r17's CN-only telephoto selection plus the
+restored adaptive custom lens icon. Cloud AI Capture Assist remains disabled.
+CN focus at2.5x/3x remains under investigation; this is not an AF fix.
 See [LEICA.md](LEICA.md) for pinned APK inputs, reproduction and limitations.
 
 ## ROM build
@@ -22,6 +24,8 @@ The APK is platform-signed during the ROM build. The 6.8 custom lens artwork
 is embedded directly: the donor icon resource does not allow runtime overlays.
 The 6.7 fallback alone retains `MiuiCameraOverlayFlourite`. Artwork attribution
 is in the overlay's `NOTICE`; the source PNGs are reused without pixel edits.
+The6.8 adaptive wrapper matches the6.7 white background/foreground structure,
+avoiding the undersized legacy rendering of the padded foreground alone.
 
 ## Native extraction and6.7 rollback
 

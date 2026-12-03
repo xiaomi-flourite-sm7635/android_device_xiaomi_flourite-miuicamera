@@ -1,0 +1,2 @@
+com.android.camera:mipmap/fja = 0x7f110000
+com.android.camera:mipmap/flourite_ic_launcher = 0x7f110001

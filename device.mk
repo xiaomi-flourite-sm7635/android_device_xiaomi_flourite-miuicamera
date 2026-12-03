@@ -7,8 +7,8 @@ FLOURITE_MIUI_CAMERA_EXPERIMENTAL_AI ?= false
 ifneq ($(FLOURITE_MIUI_CAMERA_EXPERIMENTAL_AI),false)
 $(error AI camera experiment retired; unset FLOURITE_MIUI_CAMERA_EXPERIMENTAL_AI and use FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA=true for the AI-free edition)
 endif
-# User-tested 6.8 r14 is now the normal ROM camera. Explicit false retains
-# the old 6.7 payload for a controlled rollback build.
+# 6.8 r18 retains r14 capture fixes and adds r17 CN routing/adaptive artwork.
+# CN telephoto AF remains unverified. Explicit false retains6.7 for rollback.
 FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA ?= true
 ifneq ($(FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA),true)
 ifneq ($(FLOURITE_MIUI_CAMERA_EXPERIMENTAL_LEICA),false)

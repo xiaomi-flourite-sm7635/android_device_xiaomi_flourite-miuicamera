@@ -7,3 +7,7 @@ white adaptive-icon background follows the same patch. Camera 6.8 embeds the
 unchanged PNGs directly at mipmap/fja (0x7f110000), changing only three file
 paths in the existing resource string pool. No resource IDs are changed,
 no resource package is recompiled, and no Rodin device logic is imported.
+The r18 6.8 launcher adds a separate adaptive wrapper with the same white
+background and original PNG foreground used by the6.7 overlay. No PNG pixel
+is edited. Existing resource IDs/values stay unchanged; the wrapper is appended
+at0x7f110001 and only the application icon reference is redirected to it.

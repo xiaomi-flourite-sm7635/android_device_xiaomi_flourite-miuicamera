@@ -126,6 +126,45 @@ all:;@:
                 self.assertEqual(b''.join(p.read_bytes() for p in parts), apk.read_bytes())
                 self.assertEqual(staging.stage(apk, report, vendor, 'leica'), result)
 
+    def test_adaptive_icon_report_is_strict_and_keeps_cn_known_issues(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            apk, report, vendor = self.fixture(root)
+            (vendor / 'experimental-leica').mkdir()
+            (vendor / 'experimental-leica/Android.bp').write_text('// fixture\n')
+            metadata = json.loads(report.read_text())
+            metadata.update(
+                revision='r18', base_camera_revision='r17', known_issues=['CN telephoto AF pending'],
+                cn_telephoto_routing={'enabled': True, 'native_libraries_processing_session_keys_changed': False},
+                experimental_ai={'enabled': False},
+                experimental_leica={'enabled': True, 'cloud_ai_enabled': False,
+                                    'native_libraries_hal_and_capabilities': 'unchanged'},
+                launcher_icon={
+                    'mode': 'embedded_adaptive_icon', 'resource_id': '0x7f110001',
+                    'foreground_resource_id': '0x7f110000', 'runtime_overlay_required': False,
+                    'original_foreground_pngs_unchanged': True,
+                    'resource_indices_ids_and_configurations': 'existing_unchanged_one_adaptive_entry_added',
+                    'manifest_change': 'application icon reference only',
+                    'wrapper_path': 'res/mipmap-anydpi-v26/flourite_ic_launcher.xml'},
+            )
+            report.write_text(json.dumps(metadata))
+            with self.assertRaisesRegex(ValueError, 'Missing embedded adaptive'):
+                staging.stage(apk, report, vendor, 'leica')
+            with zipfile.ZipFile(apk, 'a') as archive:
+                archive.writestr(metadata['launcher_icon']['wrapper_path'], b'fixture XML')
+            metadata['output_sha256'] = staging.digest(apk)
+            report.write_text(json.dumps(metadata))
+            with patch.object(staging, 'PART_SIZE', (apk.stat().st_size + 2) // 3):
+                result = staging.stage(apk, report, vendor, 'leica')
+            self.assertEqual(result['revision'], 'r18')
+            self.assertEqual(result['base_camera_revision'], 'r17')
+            self.assertEqual(result['known_issues'], metadata['known_issues'])
+            self.assertTrue(result['cn_telephoto_routing']['enabled'])
+            metadata['launcher_icon']['foreground_resource_id'] = '0x7f110001'
+            report.write_text(json.dumps(metadata))
+            with self.assertRaisesRegex(ValueError, 'embedded custom icon'):
+                staging.stage(apk, report, vendor, 'leica')
+
 
 if __name__ == '__main__':
     unittest.main()

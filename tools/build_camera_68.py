@@ -3,9 +3,9 @@
 """Build an isolated 6.8 candidate. Never installs, flashes, or changes vendor.
 
 Both input APKs are pinned. All decoded inputs are made afresh from those APKs.
-Only DEX 1/3/8 are assembled. Apart from the scoped launcher icon paths/payloads,
-resources and native libs are retained. The ROM uses the staged payload, with
-6.7 retained for rollback.
+Only DEX 1/3/8 are assembled. The adaptive launcher wrapper adds one resource
+and changes the application icon reference; existing resource values and all
+native libs are retained. The ROM uses the staged payload, with6.7 for rollback.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -24,9 +24,11 @@ import camera_68 as port
 from camera_68_leica import enable_leica_modes
 from camera_68_focus import fix_fastshot_focus
 from camera_68_night import port_stock_night_session_style
+from camera_68_telephoto import port_cn_telephoto
 from camera_apk_fixup import append_processing_service, processing_dex_name
 from camera_manifest import SERVICE, chunks, strings
 from camera_icon import embed_icon, PATHS as ICON_PATHS, signature_entry
+from camera_adaptive_icon import embed_adaptive_icon, WRAPPER_PATH
 
 
 def run(command):
@@ -191,6 +193,7 @@ def build(args):
         signatures['Flourite_pro'] += leica_report['profile_flags_added']
     focus_report = fix_fastshot_focus(stage) if args.enable_leica_modes else {'enabled': False}
     night_report = port_stock_night_session_style(stage) if args.enable_leica_modes else {'enabled': False}
+    telephoto_report = port_cn_telephoto(stage) if args.enable_cn_telephoto else {'enabled': False}
     capture_regressions = verify_capture_consumers(stage, reference)
     after = smali_inventory(stage)
     modified = sorted(name for name in before.keys() | after.keys()
@@ -208,7 +211,9 @@ def build(args):
                      'smali/com/android/camera/features/mode/street/c.smali',
                      'smali_classes3/com/mi/device/FlouriteLeicaCompat.smali']
         expected += focus_report['changed_code_files']
-    if modified != sorted(expected):
+    if args.enable_cn_telephoto:
+        expected += telephoto_report['changed_code_files']
+    if modified != sorted(set(expected)):
         raise ValueError(f'Unexpected changed code files: {set(modified) ^ set(expected)}')
 
     # Assert inheritance/access validity against the actual donor ABI.
@@ -239,14 +244,16 @@ def build(args):
                               ROOT / 'compat/FlouriteProcessingService.java',
                               dex_count=port.DEX_COUNT)
     icon_candidate = args.work / 'MiuiCamera-6.8-flourite-leica-icon-unsigned.apk'
-    icon_report = embed_icon(candidate, icon_candidate)
-    candidate = icon_candidate
+    foreground_report = embed_icon(candidate, icon_candidate)
+    candidate = args.work / 'MiuiCamera-6.8-flourite-leica-adaptive-unsigned.apk'
+    icon_report = embed_adaptive_icon(icon_candidate, candidate, android, args.work / 'launcher')
+    icon_report['foreground_entries'] = foreground_report['entries']
     checked = 0
     with zipfile.ZipFile(args.donor) as original, zipfile.ZipFile(candidate) as result:
         if result.testzip():
             raise ValueError('Corrupt output archive')
         expected = [ICON_PATHS.get(name, name) for name in original.namelist()
-                    if not signature_entry(name)] + ['classes11.dex']
+                    if not signature_entry(name)] + ['classes11.dex', WRAPPER_PATH]
         if sorted(expected) != sorted(result.namelist()):
             raise ValueError('Unexpected candidate entries')
         for name in original.namelist():
@@ -261,6 +268,10 @@ def build(args):
             raise ValueError('Missing/duplicate processing adapter')
     report = {
         'version': port.VERSION, 'status': 'EXPERIMENTAL_HOST_VERIFIED_NOT_DEVICE_TESTED',
+        'revision': 'r18' if args.enable_cn_telephoto else 'adaptive-icon',
+        'base_camera_revision': 'r17' if args.enable_cn_telephoto else 'r14',
+        'known_issues': (['CN telephoto focus at 2.5x/3x reported; AF log pending; AF unchanged']
+                         if args.enable_cn_telephoto else []),
         'donor_sha256': port.SHA256, 'reference_sha256': port.REFERENCE_SHA256,
         'output_sha256': hashlib.file_digest(candidate.open('rb'), 'sha256').hexdigest(),
         'output': str(candidate), 'unchanged_entries_verified': checked,
@@ -273,6 +284,7 @@ def build(args):
         'experimental_leica': leica_report,
         'street_focus_dof_compatibility': focus_report,
         'night_session_style_compatibility': night_report,
+        'cn_telephoto_routing': telephoto_report,
         'session_style_compatibility': {
             'scope': 'Flourite profile family, camera0, opmode0x9005 only',
             'action': 'omit donor stylizationType session key, matching stable 6.7',
@@ -306,4 +318,6 @@ if __name__ == '__main__':
     edition = parser.add_mutually_exclusive_group()
     edition.add_argument('--enable-leica-modes', action='store_true',
                         help='AI-free local Essential LUT compatibility and Fastshot; no new HAL capabilities')
+    parser.add_argument('--enable-cn-telephoto', action='store_true',
+                        help='Experimental CN-only physical telephoto routing in rear Photo; no HAL changes')
     build(parser.parse_args())

@@ -41,14 +41,25 @@ def stage(apk, report_path, vendor, edition='ai'):
             or report.get('experimental_leica', {}).get('cloud_ai_enabled') is not False):
         raise ValueError('The local Leica edition must explicitly disable cloud AI')
     icon = report.get('launcher_icon', {})
-    if edition == 'leica' and (icon.get('mode') != 'embedded_original_pngs'
-            or icon.get('resource_id') != '0x7f110000'
-            or icon.get('runtime_overlay_required') is not False
-            or icon.get('resource_indices_ids_and_configurations') != 'unchanged'):
+    legacy_icon = (icon.get('mode') == 'embedded_original_pngs'
+                   and icon.get('resource_id') == '0x7f110000'
+                   and icon.get('resource_indices_ids_and_configurations') == 'unchanged')
+    adaptive_icon = (icon.get('mode') == 'embedded_adaptive_icon'
+                     and icon.get('resource_id') == '0x7f110001'
+                     and icon.get('foreground_resource_id') == '0x7f110000'
+                     and icon.get('original_foreground_pngs_unchanged') is True
+                     and icon.get('resource_indices_ids_and_configurations') ==
+                         'existing_unchanged_one_adaptive_entry_added'
+                     and icon.get('manifest_change') == 'application icon reference only'
+                     and icon.get('wrapper_path') == 'res/mipmap-anydpi-v26/flourite_ic_launcher.xml')
+    if edition == 'leica' and (not (legacy_icon or adaptive_icon)
+                              or icon.get('runtime_overlay_required') is not False):
         raise ValueError('The local Leica edition requires the embedded custom icon')
     with zipfile.ZipFile(apk) as archive:
         if archive.testzip() or 'classes11.dex' not in archive.namelist():
             raise ValueError('Invalid candidate ZIP or missing processing adapter')
+        if adaptive_icon and icon['wrapper_path'] not in archive.namelist():
+            raise ValueError('Missing embedded adaptive icon wrapper')
     if not 2 * PART_SIZE < apk.stat().st_size <= 3 * PART_SIZE:
         raise ValueError('Re-audit candidate size/three-part build rule')
     destination = vendor / folder / 'proprietary'
@@ -89,6 +100,9 @@ def stage(apk, report_path, vendor, edition='ai'):
                       'source_report': str(report_path.resolve())}
         if edition == 'leica':
             provenance['launcher_icon'] = icon
+            for name in ('revision', 'base_camera_revision', 'known_issues', 'cn_telephoto_routing'):
+                if name in report:
+                    provenance[name] = report[name]
         (work / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
         work.rename(destination)
     return provenance

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Build-time resource template only; never replaces the camera manifest. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.android.camera">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="36" />
+    <application android:icon="@mipmap/flourite_ic_launcher" />
+</manifest>
