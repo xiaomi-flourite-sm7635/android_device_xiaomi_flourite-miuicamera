@@ -38,7 +38,3 @@ the separate builder described in [LEICA.md](LEICA.md).
 The6.7 reference comes from the Rodin camera vendor at commit
 `d92111308ba4bf74ad6cf332372add6399b8800b`; use its APK only, never Rodin native
 libraries. The older `patches` directory targets6.4, not current extraction.
-
-```sh
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools -p 'test_*.py'
-```
