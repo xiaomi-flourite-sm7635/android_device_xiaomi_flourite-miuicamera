@@ -23,8 +23,8 @@ Essential uses local built-in LUTs, not flagship sensor emulation:
 
 No extra physical lens, RAW format, HDR/Dolby mode or frame rate is forced.
 Night capture and optional downloadable modes still need device validation.
-The coherent native baseline is Global OS3.0.308.0.WPRMIXM with the pinned
-CN318 additions selected by the main device extractor.
+The coherent native baseline is Global OS4.0.1.0.XPRMIXM with the pinned
+OS4.0.1.0.XPRCNXM additions selected by the main device extractor.
 
 ## Reproduce the APK
 

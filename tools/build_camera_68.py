@@ -303,7 +303,7 @@ def build(args):
                         'forced ProCut/SmartComposition HAL capability']
                        + ([] if args.enable_leica_modes else ['Leica Essential/M3/M10R/M9'])
                        + ['AI Capture Assist'],
-        'native_baseline': 'Flourite OS3.0.308.0.WPRMIXM external JNI and HAL; pinned CN318 additions',
+        'native_baseline': 'Flourite OS4.0.1.0.XPRMIXM external JNI and HAL; pinned OS4.0.1.0.XPRCNXM additions',
     }
     (args.work / 'verification.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))

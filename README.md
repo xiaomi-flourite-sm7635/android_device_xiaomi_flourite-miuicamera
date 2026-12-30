@@ -1,7 +1,7 @@
 # Xiaomi Camera for flourite
 
 LineageOS24 integration for MiCamera **6.8.002230.0**, with the local Leica
-port and native components from **OS3.0.308.0.WPRMIXM**.
+port and native components from **OS4.0.1.0.XPRMIXM**.
 
 Place this repository at `device/xiaomi/flourite-miuicamera` and the matching
 vendor repository at `vendor/xiaomi/flourite-miuicamera`. The main device tree
@@ -29,7 +29,7 @@ avoiding the undersized legacy rendering of the padded foreground alone.
 
 ## Native extraction and6.7 rollback
 
-Run `extract-files.py` against the Global308 stock dump to refresh the
+Run `extract-files.py` against the Global HyperOS 4 stock dump to refresh the
 companion native files. Set `FLOURITE_MIUI_CAMERA_APK` to the original pinned
 6.7 APK: the extractor applies `patches-6.7`, adds the processing service and
 retains this result as the fallback payload. The6.8 payload is prepared with
